@@ -42,6 +42,18 @@ h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,38px);lin
 .field label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
 .field output{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+input[type=number]{font-family:inherit;font-size:14px;color:var(--ink)}
+.package-services{display:flex;flex-direction:column}
+.service-row{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.service-row:first-child{padding-top:0}
+.service-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.service-copy label{font-size:14px;font-weight:500;color:var(--text);cursor:pointer}
+.service-price{font-size:12px;color:var(--muted)}
+.qty-input{width:100%;min-width:0;padding:9px 8px;text-align:center;border:1px solid var(--line);border-radius:10px;background:#fff}
+.package-modifiers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.package-modifiers .field{margin:0}
+.package-modifiers label{display:block;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+@media(max-width:480px){.package-modifiers{grid-template-columns:1fr}}
 .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
 select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;color:var(--ink);margin-top:6px}
 
@@ -62,19 +74,6 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .rows .sum{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;color:#fff;font-weight:600}
 .rows .sum b{font-family:var(--display);font-size:17px}
 
-.rates{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0 0}
-.rates h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 4px}
-.rates .sub{font-size:14px;color:var(--muted);margin:0 0 16px}
-.rates table{width:100%;border-collapse:collapse;font-size:14.5px}
-.rates td{padding:9px 0;border-bottom:1px dashed var(--line);color:var(--text);vertical-align:top}
-.rates td:last-child{text-align:right;white-space:nowrap;font-weight:600;color:var(--ink);padding-left:16px}
-.rates tr:last-child td{border-bottom:0}
-
-.policy{background:var(--soft2);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0 40px}
-.policy h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 12px}
-.policy ol{margin:0;padding-left:20px;font-size:15px;color:var(--text);display:flex;flex-direction:column;gap:8px}
-.policy li::marker{color:var(--accent);font-weight:600}
-.policy .warn{margin:16px 0 0;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted);line-height:1.55}
 footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--muted)}
 </style>
 </head>
@@ -100,7 +99,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
     <section class="panel">
       <div class="tabs">
         <button type="button" id="t-project" class="on">Поездка под ключ</button>
-        <button type="button" id="t-consult">Консультация</button>
+        <button type="button" id="t-package">Комплект услуг</button>
       </div>
 
       <div id="inputs">
@@ -145,7 +144,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
             <option value="1.15">Высокий — +15%</option>
             <option value="1.25">Праздники (НГ, майские) — +25%</option>
           </select>
-          <p class="hint">В высокий сезон вариантов меньше, перебирать приходится больше, билеты дороже.</p>
         </div>
 
         <div class="field">
@@ -160,6 +158,71 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
 
         <label class="check"><input type="checkbox" id="support"> <span id="support-label">Сопровождение — 5 500 ₽ за неделю</span></label>
       </div>
+
+      <div id="package-inputs" class="hidden">
+        <div class="package-services">
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-brief">Брифинг и сборка плана</label><span class="service-price">5 000 ₽ / проект</span></div>
+            <input class="qty-input" type="number" id="pkg-brief" min="0" max="1" step="1" value="0" aria-label="Количество брифингов">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-flight">Авиабилет</label><span class="service-price">2 000 ₽ / билет</span></div>
+            <input class="qty-input" type="number" id="pkg-flight" min="0" max="20" step="1" value="0" aria-label="Количество авиабилетов">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-city">Жильё</label><span class="service-price">1 000 ₽ / город с ночёвкой</span></div>
+            <input class="qty-input" type="number" id="pkg-city" min="0" max="30" step="1" value="0" aria-label="Количество городов с ночёвками">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-ground">Наземный переезд</label><span class="service-price">800 ₽ / переезд</span></div>
+            <input class="qty-input" type="number" id="pkg-ground" min="0" max="40" step="1" value="0" aria-label="Количество наземных переездов">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-event">Событие с датой</label><span class="service-price">1 200 ₽ / событие</span></div>
+            <input class="qty-input" type="number" id="pkg-event" min="0" max="20" step="1" value="0" aria-label="Количество событий с датой">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-day">План по дням</label><span class="service-price">700 ₽ / день</span></div>
+            <input class="qty-input" type="number" id="pkg-day" min="0" max="60" step="1" value="0" aria-label="Количество дней плана">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-country">Страна сверх первой</label><span class="service-price">1 200 ₽ / страна</span></div>
+            <input class="qty-input" type="number" id="pkg-country" min="0" max="10" step="1" value="0" aria-label="Количество дополнительных стран">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-research">Исследование направления</label><span class="service-price">5 500 ₽ / проект</span></div>
+            <input class="qty-input" type="number" id="pkg-research" min="0" max="1" step="1" value="0" aria-label="Исследование направления">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-consult">Консультация</label><span class="service-price">5 500 ₽ / консультация</span></div>
+            <input class="qty-input" type="number" id="pkg-consult" min="0" max="1" step="1" value="0" aria-label="Количество консультаций">
+          </div>
+          <div class="service-row">
+            <div class="service-copy"><label for="pkg-support">Сопровождение</label><span class="service-price">5 500 ₽ / неделя</span></div>
+            <input class="qty-input" type="number" id="pkg-support" min="0" max="52" step="1" value="0" aria-label="Количество недель сопровождения">
+          </div>
+        </div>
+
+        <div class="package-modifiers">
+          <div class="field">
+            <label for="pkg-season">Сезон</label>
+            <select id="pkg-season">
+              <option value="1">Обычный</option>
+              <option value="1.15">Высокий — +15%</option>
+              <option value="1.25">Праздники (НГ, майские) — +25%</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pkg-urgency">Срочность</label>
+            <select id="pkg-urgency">
+              <option value="1">Больше месяца</option>
+              <option value="1.1">15–25 дней — +10%</option>
+              <option value="1.2">7–14 дней — +20%</option>
+              <option value="1.4">Меньше недели — +40%</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </section>
 
     <aside class="result">
@@ -169,37 +232,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
     </aside>
   </div>
 
-  <section class="rates">
-    <h2>Расценки</h2>
-    <p class="sub">Те же строки, что и в расчёте выше.</p>
-    <table>
-      <tr><td>Брифинг и сборка плана — один раз на проект</td><td>5 000 ₽</td></tr>
-      <tr><td>Авиабилет — за каждый перелёт (билет, не сегмент)</td><td>2 000 ₽</td></tr>
-      <tr><td>Жильё — за каждый город с ночёвкой</td><td>1 000 ₽</td></tr>
-      <tr><td>Наземный переезд — поезд, автобус, паром</td><td>800 ₽</td></tr>
-      <tr><td>Событие с датой — концерт, фестиваль</td><td>1 200 ₽</td></tr>
-      <tr><td>План по дням</td><td>700 ₽ / день</td></tr>
-      <tr><td>Страна сверх первой</td><td>1 200 ₽</td></tr>
-      <tr><td>Исследование направления — сложные направления</td><td>5 500 ₽</td></tr>
-      <tr><td>Сезон: высокий / праздники</td><td>+15% / +25%</td></tr>
-      <tr><td>Срочность: 15–25 дней / 7–14 / меньше недели</td><td>+10% / +20% / +40%</td></tr>
-      <tr><td>Консультация</td><td>5 500 ₽</td></tr>
-      <tr><td>Сопровождение</td><td>5 500 ₽ / неделя</td></tr>
-    </table>
-  </section>
-
-  <section class="policy">
-    <h2>Как считается стоимость</h2>
-    <ol>
-      <li>Цена собирается из строк выше: сложение, а не коэффициент на весь проект.</li>
-      <li>Перелёт — это билет, а не сегмент. Транзитная страна не считается страной.</li>
-      <li>Дневной выезд отдельной строкой не идёт: туда и обратно — это два наземных переезда.</li>
-      <li>Сезон и срочность считаются от суммы работ и не накручиваются на сопровождение.</li>
-      <li>Минимум за проект — 12 000 ₽. Точную сумму называю после знакомства, до оплаты.</li>
-      <li>В цену входит только моя работа: билеты, жильё, визы и страховка — расходы клиента.</li>
-    </ol>
-    <p class="warn">Предоплата 50% после знакомства и расчёта, остальное — когда план готов. Работаю как самозанятая, отправляю чек.</p>
-  </section>
 </main>
 
 <footer>
@@ -233,14 +265,7 @@ function plural(n, one, few, many){
   return n + ' ' + many;
 }
 
-function compute(){
-  if (mode === 'consult') {
-    return {
-      total: R.consult,
-      rows: [['Консультация — созвон и письменный разбор', R.consult]]
-    };
-  }
-
+function computeProject(){
   var d = +$('days').value,
       c = +$('cities').value,
       k = +$('countries').value,
@@ -294,6 +319,10 @@ function compute(){
 }
 
 function render(){
+  if (mode === 'package') {
+    renderPackage();
+    return;
+  }
   $('o-days').textContent = $('days').value;
   $('o-cities').textContent = $('cities').value;
   $('o-countries').textContent = $('countries').value;
@@ -302,16 +331,95 @@ function render(){
   $('o-events').textContent = $('events').value;
 
   var weeks = Math.ceil(+$('days').value / 7);
-  $('support-label').textContent = mode === 'consult'
-    ? 'Сопровождение — 5 500 ₽ за неделю'
-    : 'Сопровождение — 5 500 ₽ за неделю (' + plural(weeks, 'неделя', 'недели', 'недель') + ' = ' + money(weeks * R.support) + ')';
+  $('support-label').textContent = 'Сопровождение — 5 500 ₽ за неделю (' + plural(weeks, 'неделя', 'недели', 'недель') + ' = ' + money(weeks * R.support) + ')';
 
-  var r = compute();
+  var r = computeProject();
   $('total').textContent = money(r.total);
 
   var html = '';
   r.rows.forEach(function(row){
     var cls = (row[0] === r.mark) ? ' class="sum"' : '';
+    html += '<div' + cls + '><span>' + row[0] + '</span><b>' + money(row[1]) + '</b></div>';
+  });
+  $('rows').innerHTML = html;
+}
+
+var PACKAGE_SERVICES = [
+  { id: 'brief', label: 'Брифинг и сборка плана', price: R.brief, group: 'work' },
+  { id: 'flight', label: 'Авиабилет', price: R.flight, group: 'work' },
+  { id: 'city', label: 'Жильё', price: R.city, group: 'work' },
+  { id: 'ground', label: 'Наземный переезд', price: R.ground, group: 'work' },
+  { id: 'event', label: 'Событие с датой', price: R.event, group: 'work' },
+  { id: 'day', label: 'План по дням', price: R.day, group: 'work' },
+  { id: 'country', label: 'Страна сверх первой', price: R.country, group: 'work' },
+  { id: 'research', label: 'Исследование направления', price: R.research, group: 'work' },
+  { id: 'consult', label: 'Консультация', price: R.consult, group: 'separate' },
+  { id: 'support', label: 'Сопровождение', price: R.support, group: 'separate' }
+];
+
+function renderPackage(){
+  var workRows = [], separateRows = [], workSubtotal = 0;
+  PACKAGE_SERVICES.forEach(function(service){
+    var input = $('pkg-' + service.id);
+    var quantity = Math.max(0, Math.floor(Number(input.value) || 0));
+    var amount = quantity * service.price;
+    if (!quantity) return;
+
+    var unitLabel = service.id === 'support'
+      ? plural(quantity, 'неделя', 'недели', 'недель')
+      : plural(quantity, 'единица', 'единицы', 'единиц');
+    var label = service.label + ' × ' + quantity;
+    var row = [label, amount];
+
+    if (service.group === 'work') {
+      workSubtotal += amount;
+      workRows.push(row);
+    } else {
+      separateRows.push(row);
+    }
+  });
+
+  var season = +$('pkg-season').value;
+  var urgency = +$('pkg-urgency').value;
+  var rows = [];
+  var projectTotal = 0;
+  var total = 0;
+
+  if (workSubtotal > 0) {
+    rows = rows.concat(workRows);
+    projectTotal = Math.max(workSubtotal, R.min);
+    if (projectTotal > workSubtotal) {
+      rows.push(['Минимум за проект', projectTotal - workSubtotal]);
+    }
+    rows.push(['Сумма работ', projectTotal]);
+    total += projectTotal;
+
+    if (season !== 1) {
+      var seasonCharge = Math.round(projectTotal * (season - 1));
+      total += seasonCharge;
+      rows.push(['Сезон', seasonCharge]);
+    }
+    if (urgency !== 1) {
+      var urgencyCharge = Math.round(projectTotal * (urgency - 1));
+      total += urgencyCharge;
+      rows.push(['Срочность', urgencyCharge]);
+    }
+  }
+
+  separateRows.forEach(function(row){
+    total += row[1];
+    rows.push(row);
+  });
+
+  $('total').textContent = money(total);
+  if (!rows.length) {
+    $('rows').innerHTML = '<div><span>Выберите услуги слева</span><b>—</b></div>';
+    return;
+  }
+
+  var html = '';
+  rows.forEach(function(row){
+    var cls = (row[0] === 'Сумма работ') ? ' class="sum"' : '';
     html += '<div' + cls + '><span>' + row[0] + '</span><b>' + money(row[1]) + '</b></div>';
   });
   $('rows').innerHTML = html;
@@ -340,17 +448,25 @@ $('hard-on').addEventListener('click', function(){
 $('t-project').addEventListener('click', function(){
   mode = 'project';
   this.classList.add('on');
-  $('t-consult').classList.remove('on');
+  $('t-package').classList.remove('on');
   $('inputs').classList.remove('hidden');
+  $('package-inputs').classList.add('hidden');
   render();
 });
-$('t-consult').addEventListener('click', function(){
-  mode = 'consult';
+$('t-package').addEventListener('click', function(){
+  mode = 'package';
   this.classList.add('on');
   $('t-project').classList.remove('on');
   $('inputs').classList.add('hidden');
-  render();
+  $('package-inputs').classList.remove('hidden');
+  renderPackage();
 });
+
+PACKAGE_SERVICES.forEach(function(service){
+  $('pkg-' + service.id).addEventListener('input', renderPackage);
+});
+$('pkg-season').addEventListener('change', renderPackage);
+$('pkg-urgency').addEventListener('change', renderPackage);
 
 var PRESETS = {
   laos:    { days: 13, cities: 5, countries: 2, flights: 4, ground: 3, events: 0, hard: true,  support: false, season: '1.15', urgency: '1' },
@@ -365,8 +481,9 @@ document.querySelectorAll('[data-p]').forEach(function(btn){
     if (!p) return;
     mode = 'project';
     $('t-project').classList.add('on');
-    $('t-consult').classList.remove('on');
+    $('t-package').classList.remove('on');
     $('inputs').classList.remove('hidden');
+    $('package-inputs').classList.add('hidden');
 
     $('days').value = p.days;
     $('cities').value = p.cities;
