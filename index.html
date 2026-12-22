@@ -84,32 +84,50 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .export-hint{margin:8px 0 0;font-size:11px;line-height:1.45;color:#BDB3C9}
 #client-document{display:none}
 .client-sheet{font-family:var(--body);color:var(--ink);max-width:760px;margin:0 auto}
-.client-accent{width:48px;height:4px;background:var(--accent);margin-bottom:22px}
-.client-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:30px}
-.client-brand{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.15}
-.client-brand-sub{font-size:9px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin-top:5px}
-.client-date{font-size:10px;color:var(--muted);text-align:right}
-.client-hero{padding:0 0 20px;margin-bottom:22px;border-bottom:1px solid var(--line);break-inside:avoid}
-.client-kicker{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.client-title{font-family:var(--display);font-size:31px;font-weight:600;line-height:1.17;letter-spacing:-.025em;margin:0;max-width:620px}
-.client-section-title{font-size:9px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
-.client-items{font-size:13px}
-.client-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:20px;padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid}
-.client-line-copy{min-width:0}
-.client-line-name{font-size:13px;font-weight:500;color:var(--ink);line-height:1.35}
-.client-service-detail{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:var(--muted);font-weight:400;max-width:500px}
-.client-line-price{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;text-align:right}
-.client-total{margin:20px 0 0;padding:14px 0 0;border-top:2px solid var(--accent);display:flex;justify-content:space-between;align-items:baseline;gap:20px;break-inside:avoid}
-.client-total-label{font-size:10px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
-.client-total-value{font-family:var(--display);font-size:27px;font-weight:600;line-height:1.1;color:var(--ink);white-space:nowrap}
+.client-topline{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}
+.client-brand{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.1}
+.client-brand-sub{font-size:9px;color:var(--muted);letter-spacing:.17em;text-transform:uppercase;margin-top:5px}
+.client-date{font-size:10px;color:var(--muted);white-space:nowrap}
+.client-hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;border-radius:17px;padding:29px 32px 27px;margin-bottom:19px;min-height:178px;display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:12px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.client-hero-copy{position:relative;z-index:2;min-width:0}
+.client-kicker{font-size:9px;font-weight:600;letter-spacing:.19em;text-transform:uppercase;color:var(--lilac);margin-bottom:12px}
+.client-title{font-family:var(--display);font-size:35px;font-weight:600;line-height:1.13;letter-spacing:-.025em;margin:0;max-width:440px;color:#fff}
+.client-hero-caption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#D9D0E4;margin-top:13px}
+.client-route-art{width:190px;height:132px;justify-self:end;opacity:.94}
+.client-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 27px;padding:13px 0;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+.client-stat{padding:0 17px;border-right:1px solid var(--line)}
+.client-stat:first-child{padding-left:0}
+.client-stat:last-child{border-right:0}
+.client-stat-value{font-family:var(--display);font-size:23px;font-weight:600;line-height:1.1;color:var(--accent)}
+.client-stat-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.client-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin:0 0 12px}
+.client-section-title{font-family:var(--display);font-size:19px;font-weight:600;color:var(--ink);margin:0}
+.client-section-note{font-size:10px;color:var(--muted)}
+.client-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.client-group{background:var(--soft2);border:1px solid var(--line);border-radius:12px;padding:15px 16px 14px;break-inside:avoid}
+.client-group-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.client-group-title{font-size:12px;font-weight:600;line-height:1.35;color:var(--ink)}
+.client-group-index{display:block;font-size:8px;letter-spacing:.14em;color:var(--accent);margin-bottom:4px}
+.client-group-total{font-family:var(--display);font-size:16px;font-weight:600;white-space:nowrap;color:var(--accent)}
+.client-group-items{list-style:none;padding:9px 0 0;margin:0;display:flex;flex-direction:column;gap:6px}
+.client-group-items li{font-size:10px;line-height:1.4;color:var(--text);padding-left:11px;position:relative}
+.client-group-items li:before{content:"";position:absolute;left:0;top:.48em;width:4px;height:4px;border-radius:50%;background:var(--lilac)}
+.client-service-detail{display:block;margin-top:3px;font-size:9px;line-height:1.4;color:var(--muted)}
+.client-total{margin:22px 0 0;padding:17px 21px;background:var(--soft);border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:20px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.client-total-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.client-total-note{font-size:10px;color:var(--muted);margin-top:4px}
+.client-total-value{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.1;color:var(--ink);white-space:nowrap}
+.client-closing{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-top:23px;padding-top:12px;border-top:1px solid var(--line);font-size:9px;color:var(--muted);letter-spacing:.04em}
+.client-closing-mark{font-family:var(--display);font-size:12px;color:var(--accent)}
 footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--muted)}
-@page{size:A4;margin:15mm 17mm}
+@page{size:A4;margin:13mm 15mm}
 @media print{
   body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body>*:not(#client-document){display:none!important}
   #client-document{display:block!important;width:100%;margin:0;padding:0}
   .client-sheet{max-width:none;min-height:0}
-  .client-hero,.client-total,.client-line{break-inside:avoid}
+  .client-hero,.client-stats,.client-group,.client-total{break-inside:avoid}
+  .client-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -574,31 +592,82 @@ function exportClientProposal(){
     day:'numeric', month:'long', year:'numeric'
   });
 
-  var rowsHtml = lineItems.map(function(row){
-    return '<div class="client-line">' +
-      '<div class="client-line-copy"><div class="client-line-name">' + escapeHtml(row.label) + '</div>' +
-      (row.description ? '<small class="client-service-detail">' + escapeHtml(row.description) + '</small>' : '') +
-      '</div><div class="client-line-price">' + escapeHtml(row.price) + '</div></div>';
+  var groupDefinitions = [
+    { key:'route', title:'Маршрут и программа', note:'Структура поездки и планирование дней', match:function(label){return label.indexOf('Брифинг')===0 || label.indexOf('План по дням')===0;} },
+    { key:'logistics', title:'Логистика путешествия', note:'Перемещения, проживание и события', match:function(label){return label.indexOf('Авиабилеты')===0 || label.indexOf('Жильё')===0 || label.indexOf('Наземные переезды')===0 || label.indexOf('События с датой')===0;} },
+    { key:'preparation', title:'Подготовка к поездке', note:'Практические условия и особенности направления', match:function(label){return label.indexOf('Блоки подготовки')===0 || label.indexOf('Исследование направления')===0;} },
+    { key:'support', title:'Личная поддержка', note:'Консультация и сопровождение', match:function(label){return label.indexOf('Сопровождение')===0 || label.indexOf('Консультация')===0;} },
+    { key:'timing', title:'Условия проекта', note:'Поправки на сезон и сроки подготовки', match:function(label){return label.indexOf('Сезон')===0 || label.indexOf('Срочность')===0;} }
+  ];
+
+  var groups = groupDefinitions.map(function(def,index){
+    var items = lineItems.filter(function(row){ return def.match(row.label); });
+    return {definition:def,index:index+1,items:items,total:items.reduce(function(sum,row){
+      return sum + (Number(row.price.replace(/[^0-9]/g,'')) || 0);
+    },0)};
+  }).filter(function(group){return group.items.length>0;});
+
+  var groupsHtml = groups.map(function(group){
+    var itemHtml = group.items.map(function(row){
+      return '<li>' + escapeHtml(row.label) +
+        (row.description ? '<small class="client-service-detail">' + escapeHtml(row.description) + '</small>' : '') +
+        '</li>';
+    }).join('');
+    return '<article class="client-group">' +
+      '<div class="client-group-head"><div><span class="client-group-index">НАПРАВЛЕНИЕ РАБОТЫ ' + String(group.index).padStart(2,'0') + '</span>' +
+      '<div class="client-group-title">' + escapeHtml(group.definition.title) + '</div></div>' +
+      '<div class="client-group-total">' + money(group.total) + '</div></div>' +
+      '<ul class="client-group-items">' + itemHtml + '</ul>' +
+      '</article>';
   }).join('');
 
+  var statsHtml = '';
+  if (mode === 'project') {
+    var stats = [
+      {value:$('days').value,label:'ДНЕЙ'},
+      {value:$('cities').value,label:'ГОРОДОВ'},
+      {value:$('flights').value,label:'АВИАБИЛЕТОВ'}
+    ];
+    statsHtml = '<section class="client-stats">' + stats.map(function(stat){
+      return '<div class="client-stat"><div class="client-stat-value">' + escapeHtml(stat.value) +
+        '</div><div class="client-stat-label">' + stat.label + '</div></div>';
+    }).join('') + '</section>';
+  }
+
+  var routeArt = '<svg class="client-route-art" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<circle cx="150" cy="73" r="63" fill="none" stroke="#9D88C6" stroke-opacity=".28" stroke-width="1"/>' +
+    '<circle cx="150" cy="73" r="45" fill="none" stroke="#9D88C6" stroke-opacity=".23" stroke-width="1"/>' +
+    '<path d="M17 112 C42 22 75 132 103 83 S151 18 201 37" fill="none" stroke="#C9B8E8" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="17" cy="112" r="5" fill="#fff"/><circle cx="103" cy="83" r="4" fill="#C9B8E8"/><circle cx="201" cy="37" r="5" fill="#fff"/>' +
+    '<circle cx="17" cy="112" r="10" fill="none" stroke="#fff" stroke-opacity=".35"/><circle cx="201" cy="37" r="10" fill="none" stroke="#fff" stroke-opacity=".35"/>' +
+    '</svg>';
+
+  var statsMarkup = statsHtml;
   $('client-document').innerHTML =
     '<article class="client-sheet">' +
-      '<div class="client-accent"></div>' +
-      '<div class="client-head">' +
-        '<div><div class="client-brand">Олеся Ягода</div>' +
-        '<div class="client-brand-sub">Путешествия</div></div>' +
+      '<header class="client-topline">' +
+        '<div><div class="client-brand">Олеся Ягода</div><div class="client-brand-sub">Путешествия · индивидуальное планирование</div></div>' +
         '<div class="client-date">' + escapeHtml(date) + '</div>' +
-      '</div>' +
+      '</header>' +
       '<section class="client-hero">' +
-        '<div class="client-kicker">' + escapeHtml(proposalType) + '</div>' +
-        '<h1 class="client-title">' + escapeHtml(subtitle) + '</h1>' +
+        '<div class="client-hero-copy">' +
+          '<div class="client-kicker">ПЕРСОНАЛЬНОЕ ПРЕДЛОЖЕНИЕ · ' + escapeHtml(proposalType) + '</div>' +
+          '<h1 class="client-title">' + escapeHtml(subtitle) + '</h1>' +
+          '<div class="client-hero-caption">Маршрут, логистика и детали путешествия</div>' +
+        '</div>' + routeArt +
       '</section>' +
-      '<section class="client-items">' +
-        '<h2 class="client-section-title">Состав работ</h2>' +
-        rowsHtml +
+      statsMarkup +
+      '<section class="client-scope">' +
+        '<div class="client-section-head"><h2 class="client-section-title">Состав проекта</h2>' +
+        '<div class="client-section-note">Индивидуальная работа над деталями поездки</div></div>' +
+        '<div class="client-groups">' + groupsHtml + '</div>' +
       '</section>' +
-      '<div class="client-total"><div class="client-total-label">Итого</div>' +
-      '<div class="client-total-value">' + escapeHtml($('total').textContent.trim()) + '</div></div>' +
+      '<section class="client-total">' +
+        '<div><div class="client-total-label">Общая стоимость работы</div>' +
+        '<div class="client-total-note">По выбранному составу услуг</div></div>' +
+        '<div class="client-total-value">' + escapeHtml($('total').textContent.trim()) + '</div>' +
+      '</section>' +
+      '<div class="client-closing"><span>Олеся Ягода · путешествия</span><span class="client-closing-mark">Хорошие поездки начинаются с деталей</span></div>' +
     '</article>';
 
   window.print();
