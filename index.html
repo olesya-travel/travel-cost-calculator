@@ -252,7 +252,6 @@ var R = {
   research: 5500,
   support: 5500,
   consult: 5500,
-  min: 12000
 };
 
 var mode = 'project';
@@ -290,10 +289,6 @@ function computeProject(){
   if (k > 1) add(plural(k - 1, 'страна', 'страны', 'стран') + ' сверх первой', (k - 1) * R.country);
   if (hard) add('Исследование направления', R.research);
 
-  if (sum < R.min) {
-    rows.push(['Минимум за проект', R.min - sum]);
-    sum = R.min;
-  }
   rows.push(['Сумма работ', sum]);
 
   var work = sum;
@@ -386,10 +381,7 @@ function renderPackage(){
 
   if (workSubtotal > 0) {
     rows = rows.concat(workRows);
-    projectTotal = Math.max(workSubtotal, R.min);
-    if (projectTotal > workSubtotal) {
-      rows.push(['Минимум за проект', projectTotal - workSubtotal]);
-    }
+    projectTotal = workSubtotal;
     rows.push(['Сумма работ', projectTotal]);
     total += projectTotal;
 
