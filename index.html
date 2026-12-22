@@ -148,7 +148,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
           <input type="range" id="cities" min="1" max="12" value="5">
         </div>
         <div class="field">
-          <label>Стран <output id="o-countries">2</output></label>
+          <label>Блоков подготовки по странам <output id="o-countries">2</output></label>
+          <p class="hint">Считай блоки самостоятельной подготовки: страны ЕС можно объединить в один блок, а страны Азии — считать отдельно.</p>
           <input type="range" id="countries" min="1" max="6" value="2">
         </div>
         <div class="field">
@@ -223,8 +224,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
             <input class="qty-input" type="number" id="pkg-day" min="0" max="60" step="1" value="0" aria-label="Количество дней плана">
           </div>
           <div class="service-row">
-            <div class="service-copy"><label for="pkg-country">Практическая подготовка по стране</label><span class="service-price">1 500 ₽ / страна</span><span class="service-price">Въезд и документы, медицинские особенности, валюта и оплата, связь и местные нюансы</span></div>
-            <input class="qty-input" type="number" id="pkg-country" min="0" max="10" step="1" value="0" aria-label="Количество стран для подготовки">
+            <div class="service-copy"><label for="pkg-country">Блок подготовки по странам</label><span class="service-price">1 500 ₽ / блок</span><span class="service-price">Страны ЕС можно объединить в один блок, если достаточно общей подготовки; страны Азии — считать отдельно, когда каждую нужно изучать самостоятельно.</span></div>
+            <input class="qty-input" type="number" id="pkg-country" min="0" max="10" step="1" value="0" aria-label="Количество блоков подготовки по странам">
           </div>
           <div class="service-row">
             <div class="service-copy"><label for="pkg-research">Исследование направления</label><span class="service-price">5 500 ₽ / проект</span></div>
@@ -329,7 +330,7 @@ function computeProject(){
   add('Наземные переезды — ' + plural(g, 'переезд', 'переезда', 'переездов'), g * R.ground);
   add('События с датой — ' + plural(e, 'событие', 'события', 'событий'), e * R.event);
   add('План по дням — ' + plural(d, 'день', 'дня', 'дней'), d * R.day);
-  add('Практическая подготовка по странам — ' + plural(k, 'страна', 'страны', 'стран'), k * R.country);
+  add('Блоки подготовки по странам — ' + plural(k, 'блок', 'блока', 'блоков'), k * R.country);
   if (hard) add('Исследование направления', R.research);
 
   rows.push(['Сумма работ', sum]);
@@ -391,7 +392,7 @@ var PACKAGE_SERVICES = [
   { id: 'ground', label: 'Наземный переезд', price: R.ground, group: 'work' },
   { id: 'event', label: 'Событие с датой', price: R.event, group: 'work' },
   { id: 'day', label: 'План по дням', price: R.day, group: 'work' },
-  { id: 'country', label: 'Практическая подготовка по странам', price: R.country, group: 'work' },
+  { id: 'country', label: 'Блоки подготовки по странам', price: R.country, group: 'work' },
   { id: 'research', label: 'Исследование направления', price: R.research, group: 'work' },
   { id: 'consult', label: 'Консультация', price: R.consult, group: 'separate' },
   { id: 'support', label: 'Сопровождение', price: R.support, group: 'separate' }
@@ -406,7 +407,7 @@ function renderPackage(){
     if (!quantity) return;
 
     var label = service.id === 'country'
-      ? service.label + ' — ' + plural(quantity, 'страна', 'страны', 'стран')
+      ? service.label + ' — ' + plural(quantity, 'блок', 'блока', 'блоков')
       : service.label + ' × ' + quantity;
     var row = [label, amount];
 
@@ -506,8 +507,8 @@ $('pkg-urgency').addEventListener('change', renderPackage);
 
 var PRESETS = {
   laos:    { days: 13, cities: 5, countries: 2, flights: 4, ground: 3, events: 0, hard: true,  support: false, season: '1.15', urgency: '1' },
-  euro:    { days: 20, cities: 7, countries: 4, flights: 6, ground: 4, events: 3, hard: false, support: false, season: '1',    urgency: '1' },
-  eurosup: { days: 20, cities: 7, countries: 4, flights: 6, ground: 4, events: 3, hard: false, support: true,  season: '1',    urgency: '1' },
+  euro:    { days: 20, cities: 7, countries: 1, flights: 6, ground: 4, events: 3, hard: false, support: false, season: '1',    urgency: '1' },
+  eurosup: { days: 20, cities: 7, countries: 1, flights: 6, ground: 4, events: 3, hard: false, support: true,  season: '1',    urgency: '1' },
   it:      { days: 6,  cities: 2, countries: 1, flights: 2, ground: 1, events: 0, hard: false, support: false, season: '1',    urgency: '1' }
 };
 
@@ -554,8 +555,8 @@ function exportClientProposal(){
     return {
       label: labelNode ? labelNode.textContent.trim() : '',
       price: priceNode ? priceNode.textContent.trim() : '',
-      description: labelNode && labelNode.textContent.trim().indexOf('Практическая подготовка по странам') === 0
-        ? 'Правила въезда и документы, медицинские особенности, валюта и способы оплаты, связь и местные особенности.'
+      description: labelNode && labelNode.textContent.trim().indexOf('Блоки подготовки по странам') === 0
+        ? 'Правила въезда и документы, медицинские особенности, валюта и способы оплаты, связь и местные особенности. Несколько стран с общими условиями могут учитываться одним блоком подготовки.'
         : '',
       subtotal: node.classList.contains('sum')
     };
