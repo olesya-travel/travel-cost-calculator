@@ -643,7 +643,7 @@ function exportClientProposal(){
     var labelNode = node.querySelector('span');
     var priceNode = node.querySelector('b');
     return {
-      label: labelNode ? labelNode.textContent.trim() : '',
+      label: labelNode && labelNode.firstChild ? labelNode.firstChild.textContent.trim() : '',
       price: priceNode ? priceNode.textContent.trim() : '',
       description: node.querySelector('.result-row-note') ? node.querySelector('.result-row-note').textContent.trim() :
         (labelNode && labelNode.textContent.trim().indexOf('Блоки подготовки по странам') === 0
