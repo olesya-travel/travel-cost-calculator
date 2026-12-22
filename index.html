@@ -75,7 +75,14 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .rows .sum{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;color:#fff;font-weight:600}
 .rows .sum b{font-family:var(--display);font-size:17px}
 
- .export-actions{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+ .manual-adjustment{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.14)}
+.manual-adjustment-title{font-size:12px;font-weight:600;color:#fff;margin-bottom:8px}
+.manual-adjustment input,.manual-adjustment select{width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:12px;margin:0}
+.manual-adjustment input::placeholder{color:#BDB3C9}
+.manual-adjustment select option{color:var(--ink);background:#fff}
+.manual-adjustment-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.manual-adjustment p{font-size:10px;line-height:1.4;color:#BDB3C9;margin:7px 0 0}
+.export-actions{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
 .export-actions label{display:block;font-size:12px;color:#D9D0E4;margin-bottom:6px}
 .export-actions input{width:100%;padding:10px 11px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px}
 .export-actions input::placeholder{color:#BDB3C9}
@@ -285,6 +292,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
       <div class="cap">Стоимость</div>
       <div class="total" id="total">—</div>
       <div class="rows" id="rows"></div>
+      <div class="manual-adjustment">
+        <div class="manual-adjustment-title">Дополнительный фактор</div>
+        <input type="text" id="adjust-reason" maxlength="100" placeholder="Например, дополнительная версия маршрута" aria-label="Основание доплаты или скидки">
+        <div class="manual-adjustment-controls">
+          <select id="adjust-kind" aria-label="Тип корректировки">
+            <option value="add">Доплата</option>
+            <option value="discount">Скидка</option>
+          </select>
+          <input type="number" id="adjust-amount" min="0" step="100" value="0" aria-label="Сумма корректировки в рублях">
+        </div>
+        <p>Укажи основание и сумму. Корректировка появится в расчёте и клиентском предложении.</p>
+      </div>
       <div class="export-actions">
         <label for="export-title">Название поездки для предложения</label>
         <input type="text" id="export-title" maxlength="100" placeholder="Например, Лаос и Камбоджа">
@@ -326,6 +345,18 @@ function plural(n, one, few, many){
   if (n10 === 1 && n100 !== 11) return n + ' ' + one;
   if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return n + ' ' + few;
   return n + ' ' + many;
+}
+
+function getManualAdjustment(currentTotal){
+  var amount = Math.max(0, Math.round(Number($('adjust-amount').value) || 0));
+  if (!amount) return null;
+
+  var isDiscount = $('adjust-kind').value === 'discount';
+  var value = isDiscount ? -Math.min(amount, Math.max(0, currentTotal)) : amount;
+  if (!value) return null;
+
+  var reason = $('adjust-reason').value.trim() || 'Дополнительная корректировка';
+  return [(isDiscount ? 'Скидка — ' : 'Доплата — ') + reason, value];
 }
 
 function computeProject(){
@@ -393,12 +424,17 @@ function render(){
   $('support-label').textContent = 'Сопровождение — 5 500 ₽ за неделю (' + plural(weeks, 'неделя', 'недели', 'недель') + ' = ' + money(weeks * R.support) + ')';
 
   var r = computeProject();
+  var adjustment = getManualAdjustment(r.total);
+  if (adjustment) {
+    r.total += adjustment[1];
+    r.rows.push(adjustment);
+  }
   $('total').textContent = money(r.total);
 
   var html = '';
   r.rows.forEach(function(row){
     var cls = (row[0] === r.mark) ? ' class="sum"' : '';
-    html += '<div' + cls + '><span>' + row[0] + '</span><b>' + money(row[1]) + '</b></div>';
+    html += '<div' + cls + '><span>' + escapeHtml(row[0]) + '</span><b>' + money(row[1]) + '</b></div>';
   });
   $('rows').innerHTML = html;
 }
@@ -466,6 +502,12 @@ function renderPackage(){
     rows.push(row);
   });
 
+  var adjustment = getManualAdjustment(total);
+  if (adjustment) {
+    total += adjustment[1];
+    rows.push(adjustment);
+  }
+
   $('total').textContent = money(total);
   if (!rows.length) {
     $('rows').innerHTML = '<div><span>Выберите услуги слева</span><b>—</b></div>';
@@ -475,7 +517,7 @@ function renderPackage(){
   var html = '';
   rows.forEach(function(row){
     var cls = (row[0] === 'Сумма работ') ? ' class="sum"' : '';
-    html += '<div' + cls + '><span>' + row[0] + '</span><b>' + money(row[1]) + '</b></div>';
+    html += '<div' + cls + '><span>' + escapeHtml(row[0]) + '</span><b>' + money(row[1]) + '</b></div>';
   });
   $('rows').innerHTML = html;
 }
@@ -522,6 +564,9 @@ PACKAGE_SERVICES.forEach(function(service){
 });
 $('pkg-season').addEventListener('change', renderPackage);
 $('pkg-urgency').addEventListener('change', renderPackage);
+$('adjust-reason').addEventListener('input', render);
+$('adjust-kind').addEventListener('change', render);
+$('adjust-amount').addEventListener('input', render);
 
 var PRESETS = {
   laos:    { days: 13, cities: 5, countries: 2, flights: 4, ground: 3, events: 0, hard: true,  support: false, season: '1.15', urgency: '1' },
@@ -597,15 +642,19 @@ function exportClientProposal(){
     { key:'logistics', title:'Логистика путешествия', note:'Перемещения, проживание и события', match:function(label){return label.indexOf('Авиабилеты')===0 || label.indexOf('Жильё')===0 || label.indexOf('Наземные переезды')===0 || label.indexOf('События с датой')===0;} },
     { key:'preparation', title:'Подготовка к поездке', note:'Практические условия и особенности направления', match:function(label){return label.indexOf('Блоки подготовки')===0 || label.indexOf('Исследование направления')===0;} },
     { key:'support', title:'Личная поддержка', note:'Консультация и сопровождение', match:function(label){return label.indexOf('Сопровождение')===0 || label.indexOf('Консультация')===0;} },
-    { key:'timing', title:'Условия проекта', note:'Поправки на сезон и сроки подготовки', match:function(label){return label.indexOf('Сезон')===0 || label.indexOf('Срочность')===0;} }
+    { key:'timing', title:'Условия проекта', note:'Поправки на сезон и сроки подготовки', match:function(label){return label.indexOf('Сезон')===0 || label.indexOf('Срочность')===0;} },
+    { key:'adjustment', title:'Дополнительные условия', note:'Индивидуальная корректировка стоимости', match:function(label){return label.indexOf('Доплата —')===0 || label.indexOf('Скидка —')===0;} }
   ];
 
-  var groups = groupDefinitions.map(function(def,index){
+  var groups = groupDefinitions.map(function(def){
     var items = lineItems.filter(function(row){ return def.match(row.label); });
-    return {definition:def,index:index+1,items:items,total:items.reduce(function(sum,row){
-      return sum + (Number(row.price.replace(/[^0-9]/g,'')) || 0);
+    return {definition:def,items:items,total:items.reduce(function(sum,row){
+      return sum + (Number(row.price.replace(/[^0-9-]/g,'')) || 0);
     },0)};
-  }).filter(function(group){return group.items.length>0;});
+  }).filter(function(group){return group.items.length>0;}).map(function(group,index){
+    group.index = index + 1;
+    return group;
+  });
 
   var groupsHtml = groups.map(function(group){
     var itemHtml = group.items.map(function(row){
@@ -614,7 +663,7 @@ function exportClientProposal(){
         '</li>';
     }).join('');
     return '<article class="client-group">' +
-      '<div class="client-group-head"><div><span class="client-group-index">НАПРАВЛЕНИЕ РАБОТЫ ' + String(group.index).padStart(2,'0') + '</span>' +
+      '<div class="client-group-head"><div><span class="client-group-index">' + String(group.index).padStart(2,'0') + '</span>' +
       '<div class="client-group-title">' + escapeHtml(group.definition.title) + '</div></div>' +
       '<div class="client-group-total">' + money(group.total) + '</div></div>' +
       '<ul class="client-group-items">' + itemHtml + '</ul>' +
