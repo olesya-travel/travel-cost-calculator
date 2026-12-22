@@ -43,6 +43,7 @@ h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,38px);lin
 .field output{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
 input[type=number]{font-family:inherit;font-size:14px;color:var(--ink)}
+.package-title{font-size:14px;font-weight:600;color:var(--text);margin:0 0 8px}
 .package-services{display:flex;flex-direction:column}
 .service-row{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
 .service-row:first-child{padding-top:0}
@@ -99,7 +100,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
     <section class="panel">
       <div class="tabs">
         <button type="button" id="t-project" class="on">Поездка под ключ</button>
-        <button type="button" id="t-package">Комплект услуг</button>
+        <button type="button" id="t-package">Расценки</button>
       </div>
 
       <div id="inputs">
@@ -160,6 +161,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
       </div>
 
       <div id="package-inputs" class="hidden">
+        <div class="package-title">Состав комплекта</div>
         <div class="package-services">
           <div class="service-row">
             <div class="service-copy"><label for="pkg-brief">Брифинг и сборка плана</label><span class="service-price">5 000 ₽ / проект</span></div>
@@ -365,9 +367,6 @@ function renderPackage(){
     var amount = quantity * service.price;
     if (!quantity) return;
 
-    var unitLabel = service.id === 'support'
-      ? plural(quantity, 'неделя', 'недели', 'недель')
-      : plural(quantity, 'единица', 'единицы', 'единиц');
     var label = service.label + ' × ' + quantity;
     var row = [label, amount];
 
