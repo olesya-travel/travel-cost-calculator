@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор стоимости · Олеся Ягода</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/literata@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/golos-text@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/golos-text@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/golos-text@5/600.css">
+<style>
+:root{
+  --accent:#4E3580; --accent-dark:#3A2762; --lilac:#C9B8E8;
+  --ink:#231B2E; --text:#3A3145; --muted:#5E5669;
+  --line:#E3DCEC; --soft:#F3EFF9; --soft2:#FAF8FC;
+  --display:'Literata',Georgia,serif; --body:'Golos Text',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-weight:600;font-size:18px}
+.tagline{font-size:13px;color:var(--muted)}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.01em;margin:30px 0 10px}
+.lead{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:780px}
+
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.presets button{border:1px solid var(--line);background:#fff;color:var(--text);font-family:inherit;font-size:13px;font-weight:500;padding:9px 15px;border-radius:999px;cursor:pointer;transition:border-color .15s,color .15s}
+.presets button:hover{border-color:var(--accent);color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{flex:1;border:1px solid var(--line);background:#fff;color:var(--text);font-family:inherit;font-size:14px;font-weight:500;padding:11px 12px;border-radius:10px;cursor:pointer;transition:.15s}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.hidden{display:none}
+
+.field{margin-bottom:16px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.field output{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;color:var(--ink);margin-top:6px}
+
+.seg{display:flex;gap:8px;margin-top:6px}
+.seg button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;transition:.15s}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.check{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text);margin-top:6px;cursor:pointer}
+.check input{accent-color:var(--accent);width:17px;height:17px;margin-top:2px;flex:0 0 auto}
+
+.result{background:var(--ink);color:#fff;border-radius:18px;padding:22px;position:sticky;top:16px}
+@media(max-width:860px){.result{position:static}}
+.cap{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lilac)}
+.total{font-family:var(--display);font-weight:600;font-size:clamp(34px,7vw,46px);line-height:1.1;margin:6px 0 0}
+.rows{margin-top:16px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.rows div{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;padding:6px 0;color:#D9D0E4;line-height:1.35}
+.rows div b{font-weight:600;color:#fff;white-space:nowrap}
+.rows .sum{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;color:#fff;font-weight:600}
+.rows .sum b{font-family:var(--display);font-size:17px}
+
+.rates{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0 0}
+.rates h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 4px}
+.rates .sub{font-size:14px;color:var(--muted);margin:0 0 16px}
+.rates table{width:100%;border-collapse:collapse;font-size:14.5px}
+.rates td{padding:9px 0;border-bottom:1px dashed var(--line);color:var(--text);vertical-align:top}
+.rates td:last-child{text-align:right;white-space:nowrap;font-weight:600;color:var(--ink);padding-left:16px}
+.rates tr:last-child td{border-bottom:0}
+
+.policy{background:var(--soft2);border:1px solid var(--line);border-radius:18px;padding:22px;margin:20px 0 40px}
+.policy h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0 0 12px}
+.policy ol{margin:0;padding-left:20px;font-size:15px;color:var(--text);display:flex;flex-direction:column;gap:8px}
+.policy li::marker{color:var(--accent);font-weight:600}
+.policy .warn{margin:16px 0 0;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted);line-height:1.55}
+footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">Олеся Ягода · путешествия</div>
+    <div class="tagline">внутренний калькулятор</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Стоимость поездки</h1>
+  <p class="lead">Цена собирается из восьми строк. Сверху добавляются сезон и срочность. Справа — итог и расшифровка, откуда он взялся.</p>
+
+  <div class="presets">
+    <button type="button" data-p="laos">Лаос + Камбоджа, 13 дней</button>
+    <button type="button" data-p="euro">Турбо Евротрип, 20 дней</button>
+    <button type="button" data-p="eurosup">Евротрип + сопровождение</button>
+    <button type="button" data-p="it">Италия, 6 дней</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="tabs">
+        <button type="button" id="t-project" class="on">Поездка под ключ</button>
+        <button type="button" id="t-consult">Консультация</button>
+      </div>
+
+      <div id="inputs">
+        <div class="field">
+          <label>Дней в поездке <output id="o-days">13</output></label>
+          <input type="range" id="days" min="1" max="30" value="13">
+        </div>
+        <div class="field">
+          <label>Городов с ночёвками <output id="o-cities">5</output></label>
+          <input type="range" id="cities" min="1" max="12" value="5">
+          <p class="hint">Жильё ищется в каждом городе. Город, куда едете на день и возвращаетесь, сюда не входит — это два переезда.</p>
+        </div>
+        <div class="field">
+          <label>Стран <output id="o-countries">2</output></label>
+          <input type="range" id="countries" min="1" max="6" value="2">
+          <p class="hint">Страна — та, где вы бываете, а не та, где пересадка. Шанхай транзитом не считается.</p>
+        </div>
+        <div class="field">
+          <label>Перелётов (билетов) <output id="o-flights">4</output></label>
+          <input type="range" id="flights" min="0" max="10" value="4">
+          <p class="hint">Считаю билеты, а не сегменты: Казань — Лаос через Шанхай — один перелёт.</p>
+        </div>
+        <div class="field">
+          <label>Наземных переездов <output id="o-ground">3</output></label>
+          <input type="range" id="ground" min="0" max="12" value="3">
+          <p class="hint">Поезд, автобус, паром. Дневной выезд туда и обратно — это два переезда.</p>
+        </div>
+        <div class="field">
+          <label>Событий с датой <output id="o-events">0</output></label>
+          <input type="range" id="events" min="0" max="8" value="0">
+          <p class="hint">Концерты, фестивали — всё, к чему привязывается маршрут.</p>
+        </div>
+
+        <div class="field">
+          <label>Сложность направления</label>
+          <div class="seg">
+            <button type="button" id="hard-off" class="on">Простое</button>
+            <button type="button" id="hard-on">Сложное +5 500</button>
+          </div>
+          <p class="hint">Простое — Европа, Турция, Грузия, ОАЭ. Сложное — Азия и Африка вне турмаршрутов: сначала нужно выяснить, что там работает.</p>
+        </div>
+
+        <div class="field">
+          <label for="season">Сезон</label>
+          <select id="season">
+            <option value="1">Обычный</option>
+            <option value="1.15">Высокий — +15%</option>
+            <option value="1.25">Праздники (НГ, майские) — +25%</option>
+          </select>
+          <p class="hint">В высокий сезон вариантов меньше, перебирать приходится больше, билеты дороже.</p>
+        </div>
+
+        <div class="field">
+          <label for="urgency">Сколько осталось до поездки</label>
+          <select id="urgency">
+            <option value="1">Больше месяца</option>
+            <option value="1.1">15–25 дней — +10%</option>
+            <option value="1.2">7–14 дней — +20%</option>
+            <option value="1.4">Меньше недели — +40%</option>
+          </select>
+        </div>
+
+        <label class="check"><input type="checkbox" id="support"> <span id="support-label">Сопровождение — 5 500 ₽ за неделю</span></label>
+      </div>
+    </section>
+
+    <aside class="result">
+      <div class="cap">Стоимость</div>
+      <div class="total" id="total">—</div>
+      <div class="rows" id="rows"></div>
+    </aside>
+  </div>
+
+  <section class="rates">
+    <h2>Расценки</h2>
+    <p class="sub">Те же строки, что и в расчёте выше.</p>
+    <table>
+      <tr><td>Брифинг и сборка плана — один раз на проект</td><td>5 000 ₽</td></tr>
+      <tr><td>Авиабилет — за каждый перелёт (билет, не сегмент)</td><td>2 000 ₽</td></tr>
+      <tr><td>Жильё — за каждый город с ночёвкой</td><td>1 000 ₽</td></tr>
+      <tr><td>Наземный переезд — поезд, автобус, паром</td><td>800 ₽</td></tr>
+      <tr><td>Событие с датой — концерт, фестиваль</td><td>1 200 ₽</td></tr>
+      <tr><td>План по дням</td><td>700 ₽ / день</td></tr>
+      <tr><td>Страна сверх первой</td><td>1 200 ₽</td></tr>
+      <tr><td>Исследование направления — сложные направления</td><td>5 500 ₽</td></tr>
+      <tr><td>Сезон: высокий / праздники</td><td>+15% / +25%</td></tr>
+      <tr><td>Срочность: 15–25 дней / 7–14 / меньше недели</td><td>+10% / +20% / +40%</td></tr>
+      <tr><td>Консультация</td><td>5 500 ₽</td></tr>
+      <tr><td>Сопровождение</td><td>5 500 ₽ / неделя</td></tr>
+    </table>
+  </section>
+
+  <section class="policy">
+    <h2>Как считается стоимость</h2>
+    <ol>
+      <li>Цена собирается из строк выше: сложение, а не коэффициент на весь проект.</li>
+      <li>Перелёт — это билет, а не сегмент. Транзитная страна не считается страной.</li>
+      <li>Дневной выезд отдельной строкой не идёт: туда и обратно — это два наземных переезда.</li>
+      <li>Сезон и срочность считаются от суммы работ и не накручиваются на сопровождение.</li>
+      <li>Минимум за проект — 12 000 ₽. Точную сумму называю после знакомства, до оплаты.</li>
+      <li>В цену входит только моя работа: билеты, жильё, визы и страховка — расходы клиента.</li>
+    </ol>
+    <p class="warn">Предоплата 50% после знакомства и расчёта, остальное — когда план готов. Работаю как самозанятая, отправляю чек.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Олеся Ягода · внутренний инструмент для расчёта стоимости</div>
+</footer>
+
+<script>
+var R = {
+  brief: 5000,
+  flight: 2000,
+  city: 1000,
+  ground: 800,
+  event: 1200,
+  day: 700,
+  country: 1200,
+  research: 5500,
+  support: 5500,
+  consult: 5500,
+  min: 12000
+};
+
+var mode = 'project';
+var hard = false;
+
+function $(id){ return document.getElementById(id); }
+function money(n){ return Math.round(n).toLocaleString('ru-RU').split('\u00A0').join(' ') + ' ₽'; }
+function plural(n, one, few, many){
+  var n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return n + ' ' + one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return n + ' ' + few;
+  return n + ' ' + many;
+}
+
+function compute(){
+  if (mode === 'consult') {
+    return {
+      total: R.consult,
+      rows: [['Консультация — созвон и письменный разбор', R.consult]]
+    };
+  }
+
+  var d = +$('days').value,
+      c = +$('cities').value,
+      k = +$('countries').value,
+      f = +$('flights').value,
+      g = +$('ground').value,
+      e = +$('events').value,
+      sup = $('support').checked,
+      sn = +$('season').value,
+      u = +$('urgency').value;
+
+  var rows = [], sum = 0;
+  function add(label, v){ if (v > 0) { sum += v; rows.push([label, v]); } }
+
+  add('Брифинг и сборка плана', R.brief);
+  add('Авиабилеты — ' + plural(f, 'перелёт', 'перелёта', 'перелётов'), f * R.flight);
+  add('Жильё — ' + plural(c, 'город', 'города', 'городов'), c * R.city);
+  add('Наземные переезды — ' + plural(g, 'переезд', 'переезда', 'переездов'), g * R.ground);
+  add('События с датой — ' + plural(e, 'событие', 'события', 'событий'), e * R.event);
+  add('План по дням — ' + plural(d, 'день', 'дня', 'дней'), d * R.day);
+  if (k > 1) add(plural(k - 1, 'страна', 'страны', 'стран') + ' сверх первой', (k - 1) * R.country);
+  if (hard) add('Исследование направления', R.research);
+
+  if (sum < R.min) {
+    rows.push(['Минимум за проект', R.min - sum]);
+    sum = R.min;
+  }
+  rows.push(['Сумма работ', sum]);
+
+  var work = sum;
+
+  if (sn !== 1) {
+    var sr = Math.round(work * (sn - 1));
+    sum += sr;
+    rows.push(['Сезон — ' + $('season').selectedOptions[0].textContent.split(' — ')[0], sr]);
+  }
+
+  if (u !== 1) {
+    var ur = Math.round(work * (u - 1));
+    sum += ur;
+    rows.push(['Срочность — ' + $('urgency').selectedOptions[0].textContent.split(' — ')[0], ur]);
+  }
+
+  var weeks = Math.ceil(d / 7);
+  if (sup) {
+    var s = weeks * R.support;
+    sum += s;
+    rows.push(['Сопровождение — ' + plural(weeks, 'неделя', 'недели', 'недель'), s]);
+  }
+
+  return { total: sum, rows: rows, mark: 'Сумма работ' };
+}
+
+function render(){
+  $('o-days').textContent = $('days').value;
+  $('o-cities').textContent = $('cities').value;
+  $('o-countries').textContent = $('countries').value;
+  $('o-flights').textContent = $('flights').value;
+  $('o-ground').textContent = $('ground').value;
+  $('o-events').textContent = $('events').value;
+
+  var weeks = Math.ceil(+$('days').value / 7);
+  $('support-label').textContent = mode === 'consult'
+    ? 'Сопровождение — 5 500 ₽ за неделю'
+    : 'Сопровождение — 5 500 ₽ за неделю (' + plural(weeks, 'неделя', 'недели', 'недель') + ' = ' + money(weeks * R.support) + ')';
+
+  var r = compute();
+  $('total').textContent = money(r.total);
+
+  var html = '';
+  r.rows.forEach(function(row){
+    var cls = (row[0] === r.mark) ? ' class="sum"' : '';
+    html += '<div' + cls + '><span>' + row[0] + '</span><b>' + money(row[1]) + '</b></div>';
+  });
+  $('rows').innerHTML = html;
+}
+
+['days', 'cities', 'countries', 'flights', 'ground', 'events'].forEach(function(id){
+  $(id).addEventListener('input', render);
+});
+$('support').addEventListener('change', render);
+$('urgency').addEventListener('change', render);
+$('season').addEventListener('change', render);
+
+$('hard-off').addEventListener('click', function(){
+  hard = false;
+  this.classList.add('on');
+  $('hard-on').classList.remove('on');
+  render();
+});
+$('hard-on').addEventListener('click', function(){
+  hard = true;
+  this.classList.add('on');
+  $('hard-off').classList.remove('on');
+  render();
+});
+
+$('t-project').addEventListener('click', function(){
+  mode = 'project';
+  this.classList.add('on');
+  $('t-consult').classList.remove('on');
+  $('inputs').classList.remove('hidden');
+  render();
+});
+$('t-consult').addEventListener('click', function(){
+  mode = 'consult';
+  this.classList.add('on');
+  $('t-project').classList.remove('on');
+  $('inputs').classList.add('hidden');
+  render();
+});
+
+var PRESETS = {
+  laos:    { days: 13, cities: 5, countries: 2, flights: 4, ground: 3, events: 0, hard: true,  support: false, season: '1.15', urgency: '1' },
+  euro:    { days: 20, cities: 7, countries: 4, flights: 6, ground: 4, events: 3, hard: false, support: false, season: '1',    urgency: '1' },
+  eurosup: { days: 20, cities: 7, countries: 4, flights: 6, ground: 4, events: 3, hard: false, support: true,  season: '1',    urgency: '1' },
+  it:      { days: 6,  cities: 2, countries: 1, flights: 2, ground: 1, events: 0, hard: false, support: false, season: '1',    urgency: '1' }
+};
+
+document.querySelectorAll('[data-p]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var p = PRESETS[btn.getAttribute('data-p')];
+    if (!p) return;
+    mode = 'project';
+    $('t-project').classList.add('on');
+    $('t-consult').classList.remove('on');
+    $('inputs').classList.remove('hidden');
+
+    $('days').value = p.days;
+    $('cities').value = p.cities;
+    $('countries').value = p.countries;
+    $('flights').value = p.flights;
+    $('ground').value = p.ground;
+    $('events').value = p.events;
+    $('support').checked = p.support;
+    $('season').value = p.season;
+    $('urgency').value = p.urgency;
+
+    hard = p.hard;
+    $('hard-on').classList.toggle('on', hard);
+    $('hard-off').classList.toggle('on', !hard);
+
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
