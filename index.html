@@ -97,6 +97,7 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .client-table th:last-child,.client-table td:last-child{text-align:right;white-space:nowrap}
 .client-table td{padding:12px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .client-table td:last-child{padding-left:16px;font-weight:500}
+.client-service-detail{display:block;margin-top:3px;font-size:11px;line-height:1.45;color:var(--muted);font-weight:400}
 .client-table tr.client-subtotal td{padding-top:16px;font-weight:600;border-top:1px solid var(--line)}
 .client-total{margin:24px 0 0 auto;max-width:330px;padding:18px 20px;background:var(--soft);border-radius:14px}
 .client-total-label{font-size:12px;color:var(--muted);margin-bottom:4px}
@@ -222,8 +223,8 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
             <input class="qty-input" type="number" id="pkg-day" min="0" max="60" step="1" value="0" aria-label="Количество дней плана">
           </div>
           <div class="service-row">
-            <div class="service-copy"><label for="pkg-country">Страна сверх первой</label><span class="service-price">1 200 ₽ / страна</span></div>
-            <input class="qty-input" type="number" id="pkg-country" min="0" max="10" step="1" value="0" aria-label="Количество дополнительных стран">
+            <div class="service-copy"><label for="pkg-country">Практическая подготовка по стране</label><span class="service-price">1 500 ₽ / страна</span><span class="service-price">Въезд и документы, медицинские особенности, валюта и оплата, связь и местные нюансы</span></div>
+            <input class="qty-input" type="number" id="pkg-country" min="0" max="10" step="1" value="0" aria-label="Количество стран для подготовки">
           </div>
           <div class="service-row">
             <div class="service-copy"><label for="pkg-research">Исследование направления</label><span class="service-price">5 500 ₽ / проект</span></div>
@@ -290,7 +291,7 @@ var R = {
   ground: 800,
   event: 1200,
   day: 700,
-  country: 1200,
+  country: 1500,
   research: 5500,
   support: 5500,
   consult: 5500,
@@ -328,7 +329,7 @@ function computeProject(){
   add('Наземные переезды — ' + plural(g, 'переезд', 'переезда', 'переездов'), g * R.ground);
   add('События с датой — ' + plural(e, 'событие', 'события', 'событий'), e * R.event);
   add('План по дням — ' + plural(d, 'день', 'дня', 'дней'), d * R.day);
-  if (k > 1) add(plural(k - 1, 'страна', 'страны', 'стран') + ' сверх первой', (k - 1) * R.country);
+  add('Практическая подготовка по странам — ' + plural(k, 'страна', 'страны', 'стран'), k * R.country);
   if (hard) add('Исследование направления', R.research);
 
   rows.push(['Сумма работ', sum]);
@@ -390,7 +391,7 @@ var PACKAGE_SERVICES = [
   { id: 'ground', label: 'Наземный переезд', price: R.ground, group: 'work' },
   { id: 'event', label: 'Событие с датой', price: R.event, group: 'work' },
   { id: 'day', label: 'План по дням', price: R.day, group: 'work' },
-  { id: 'country', label: 'Страна сверх первой', price: R.country, group: 'work' },
+  { id: 'country', label: 'Практическая подготовка по странам', price: R.country, group: 'work' },
   { id: 'research', label: 'Исследование направления', price: R.research, group: 'work' },
   { id: 'consult', label: 'Консультация', price: R.consult, group: 'separate' },
   { id: 'support', label: 'Сопровождение', price: R.support, group: 'separate' }
@@ -404,7 +405,9 @@ function renderPackage(){
     var amount = quantity * service.price;
     if (!quantity) return;
 
-    var label = service.label + ' × ' + quantity;
+    var label = service.id === 'country'
+      ? service.label + ' — ' + plural(quantity, 'страна', 'страны', 'стран')
+      : service.label + ' × ' + quantity;
     var row = [label, amount];
 
     if (service.group === 'work') {
@@ -551,6 +554,9 @@ function exportClientProposal(){
     return {
       label: labelNode ? labelNode.textContent.trim() : '',
       price: priceNode ? priceNode.textContent.trim() : '',
+      description: labelNode && labelNode.textContent.trim().indexOf('Практическая подготовка по странам') === 0
+        ? 'Правила въезда и документы, медицинские особенности, валюта и способы оплаты, связь и местные особенности.'
+        : '',
       subtotal: node.classList.contains('sum')
     };
   }).filter(function(row){ return row.label && row.price && row.price !== '—'; });
@@ -569,8 +575,9 @@ function exportClientProposal(){
 
   var rowsHtml = lineItems.map(function(row){
     return '<tr' + (row.subtotal ? ' class="client-subtotal"' : '') + '>' +
-      '<td>' + escapeHtml(row.label) + '</td>' +
-      '<td>' + escapeHtml(row.price) + '</td></tr>';
+      '<td><span>' + escapeHtml(row.label) + '</span>' +
+      (row.description ? '<small class="client-service-detail">' + escapeHtml(row.description) + '</small>' : '') +
+      '</td><td>' + escapeHtml(row.price) + '</td></tr>';
   }).join('');
 
   $('client-document').innerHTML =
