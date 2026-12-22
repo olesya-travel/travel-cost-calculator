@@ -357,6 +357,12 @@ function plural(n, one, few, many){
   if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return n + ' ' + few;
   return n + ' ' + many;
 }
+function pluralWord(n, one, few, many){
+  var n10 = n % 10, n100 = n % 100;
+  if (n10 === 1 && n100 !== 11) return one;
+  if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+  return many;
+}
 
 function getExtraService(){
   var amount = Math.max(0, Math.round(Number($('extra-amount').value) || 0));
@@ -712,15 +718,15 @@ function exportClientProposal(){
     var stats = [
       {
         value:$('days').value,
-        label:plural(+$('days').value, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ').replace(/^\\d+\\s/, '')
+        label:pluralWord(+$('days').value, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ')
       },
       {
         value:$('cities').value,
-        label:plural(+$('cities').value, 'ГОРОД', 'ГОРОДА', 'ГОРОДОВ').replace(/^\\d+\\s/, '')
+        label:pluralWord(+$('cities').value, 'ГОРОД', 'ГОРОДА', 'ГОРОДОВ')
       },
       {
         value:$('flights').value,
-        label:plural(+$('flights').value, 'АВИАБИЛЕТ', 'АВИАБИЛЕТА', 'АВИАБИЛЕТОВ').replace(/^\\d+\\s/, '')
+        label:pluralWord(+$('flights').value, 'АВИАБИЛЕТ', 'АВИАБИЛЕТА', 'АВИАБИЛЕТОВ')
       }
     ];
     statsHtml = '<section class="client-stats">' + stats.map(function(stat){
