@@ -710,9 +710,18 @@ function exportClientProposal(){
   var statsHtml = '';
   if (mode === 'project') {
     var stats = [
-      {value:$('days').value,label:'ДНЕЙ'},
-      {value:$('cities').value,label:'ГОРОДОВ'},
-      {value:$('flights').value,label:'АВИАБИЛЕТОВ'}
+      {
+        value:$('days').value,
+        label:plural(+$('days').value, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ').replace(/^\\d+\\s/, '')
+      },
+      {
+        value:$('cities').value,
+        label:plural(+$('cities').value, 'ГОРОД', 'ГОРОДА', 'ГОРОДОВ').replace(/^\\d+\\s/, '')
+      },
+      {
+        value:$('flights').value,
+        label:plural(+$('flights').value, 'АВИАБИЛЕТ', 'АВИАБИЛЕТА', 'АВИАБИЛЕТОВ').replace(/^\\d+\\s/, '')
+      }
     ];
     statsHtml = '<section class="client-stats">' + stats.map(function(stat){
       return '<div class="client-stat"><div class="client-stat-value">' + escapeHtml(stat.value) +
