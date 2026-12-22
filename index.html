@@ -75,13 +75,14 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .rows .sum{border-top:1px solid rgba(255,255,255,.14);margin-top:8px;padding-top:12px;color:#fff;font-weight:600}
 .rows .sum b{font-family:var(--display);font-size:17px}
 
- .manual-adjustment{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.14)}
+ .manual-adjustment,.manual-discount{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.14)}
 .manual-adjustment-title{font-size:12px;font-weight:600;color:#fff;margin-bottom:8px}
-.manual-adjustment input,.manual-adjustment select{width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:12px;margin:0}
-.manual-adjustment input::placeholder{color:#BDB3C9}
-.manual-adjustment select option{color:var(--ink);background:#fff}
-.manual-adjustment-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.manual-adjustment p{font-size:10px;line-height:1.4;color:#BDB3C9;margin:7px 0 0}
+.manual-adjustment input,.manual-discount input{width:100%;min-width:0;padding:9px 10px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-size:12px;margin:0}
+.manual-adjustment input::placeholder,.manual-discount input::placeholder{color:#BDB3C9}
+.manual-adjustment-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-top:8px}
+.manual-adjustment-controls label{font-size:11px;color:#D9D0E4}
+.manual-adjustment p,.manual-discount p{font-size:10px;line-height:1.4;color:#BDB3C9;margin:7px 0 0}
+.result-row-note{display:block;font-size:10px;line-height:1.35;color:#BDB3C9;font-weight:400;margin-top:2px;max-width:245px}
 .export-actions{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
 .export-actions label{display:block;font-size:12px;color:#D9D0E4;margin-bottom:6px}
 .export-actions input{width:100%;padding:10px 11px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px}
@@ -120,7 +121,11 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .client-group-items li{font-size:10px;line-height:1.4;color:var(--text);padding-left:11px;position:relative}
 .client-group-items li:before{content:"";position:absolute;left:0;top:.48em;width:4px;height:4px;border-radius:50%;background:var(--lilac)}
 .client-service-detail{display:block;margin-top:3px;font-size:9px;line-height:1.4;color:var(--muted)}
-.client-total{margin:22px 0 0;padding:17px 21px;background:var(--soft);border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:20px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.client-discount{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-top:20px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);break-inside:avoid}
+.client-discount-title{font-size:12px;font-weight:600;color:var(--accent)}
+.client-discount-note{font-size:10px;color:var(--muted);line-height:1.4;margin-top:3px}
+.client-discount-value{font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.client-total{margin:0;padding:17px 21px;background:var(--soft);border-radius:13px;display:flex;justify-content:space-between;align-items:center;gap:20px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .client-total-label{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
 .client-total-note{font-size:10px;color:var(--muted);margin-top:4px}
 .client-total-value{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.1;color:var(--ink);white-space:nowrap}
@@ -293,16 +298,22 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
       <div class="total" id="total">—</div>
       <div class="rows" id="rows"></div>
       <div class="manual-adjustment">
-        <div class="manual-adjustment-title">Дополнительный фактор</div>
-        <input type="text" id="adjust-reason" maxlength="100" placeholder="Например, дополнительная версия маршрута" aria-label="Основание доплаты или скидки">
-        <div class="manual-adjustment-controls">
-          <select id="adjust-kind" aria-label="Тип корректировки">
-            <option value="add">Доплата</option>
-            <option value="discount">Скидка</option>
-          </select>
-          <input type="number" id="adjust-amount" min="0" step="100" value="0" aria-label="Сумма корректировки в рублях">
+        <div class="manual-adjustment-title">Дополнительные услуги</div>
+        <input type="text" id="extra-reason" maxlength="120" placeholder="Например, дополнительная версия маршрута" aria-label="Название дополнительной услуги">
+        <div class="manual-adjustment-controls manual-extra-controls">
+          <label for="extra-amount">Стоимость, ₽</label>
+          <input type="number" id="extra-amount" min="0" step="100" value="0" aria-label="Стоимость дополнительной услуги в рублях">
         </div>
-        <p>Укажи основание и сумму. Корректировка появится в расчёте и клиентском предложении.</p>
+        <p>Отдельные задачи, которые не входят в основной состав услуг.</p>
+      </div>
+      <div class="manual-discount">
+        <div class="manual-adjustment-title">Скидка</div>
+        <input type="text" id="discount-reason" maxlength="120" placeholder="Комментарий к скидке (необязательно)" aria-label="Комментарий к скидке">
+        <div class="manual-adjustment-controls manual-discount-controls">
+          <label for="discount-percent">Размер скидки, %</label>
+          <input type="number" id="discount-percent" min="0" max="100" step="1" value="0" aria-label="Скидка в процентах от 0 до 100">
+        </div>
+        <p>Скидка применяется к общей сумме после расчёта услуг и доплат. Можно указать до 100%.</p>
       </div>
       <div class="export-actions">
         <label for="export-title">Название поездки для предложения</label>
@@ -347,16 +358,34 @@ function plural(n, one, few, many){
   return n + ' ' + many;
 }
 
-function getManualAdjustment(currentTotal){
-  var amount = Math.max(0, Math.round(Number($('adjust-amount').value) || 0));
+function getExtraService(){
+  var amount = Math.max(0, Math.round(Number($('extra-amount').value) || 0));
   if (!amount) return null;
+  var reason = $('extra-reason').value.trim() || 'Дополнительная услуга';
+  return {label:'Доп. услуга — ' + reason, amount:amount, kind:'extra', note:''};
+}
 
-  var isDiscount = $('adjust-kind').value === 'discount';
-  var value = isDiscount ? -Math.min(amount, Math.max(0, currentTotal)) : amount;
-  if (!value) return null;
+function getDiscount(currentTotal){
+  var percent = Math.max(0, Math.min(100, Math.round(Number($('discount-percent').value) || 0)));
+  $('discount-percent').value = percent;
+  if (!percent || currentTotal <= 0) return null;
+  var amount = Math.round(currentTotal * percent / 100);
+  if (!amount) return null;
+  return {label:'Скидка — ' + percent + '%', amount:-amount, kind:'discount', note:$('discount-reason').value.trim()};
+}
 
-  var reason = $('adjust-reason').value.trim() || 'Дополнительная корректировка';
-  return [(isDiscount ? 'Скидка — ' : 'Доплата — ') + reason, value];
+function appendManualAdjustments(result){
+  var extra = getExtraService();
+  if (extra) {
+    result.total += extra.amount;
+    result.rows.push([extra.label, extra.amount, extra.kind, extra.note]);
+  }
+  var discount = getDiscount(result.total);
+  if (discount) {
+    result.total += discount.amount;
+    result.rows.push([discount.label, discount.amount, discount.kind, discount.note]);
+  }
+  return result;
 }
 
 function computeProject(){
@@ -423,18 +452,15 @@ function render(){
   var weeks = Math.ceil(+$('days').value / 7);
   $('support-label').textContent = 'Сопровождение — 5 500 ₽ за неделю (' + plural(weeks, 'неделя', 'недели', 'недель') + ' = ' + money(weeks * R.support) + ')';
 
-  var r = computeProject();
-  var adjustment = getManualAdjustment(r.total);
-  if (adjustment) {
-    r.total += adjustment[1];
-    r.rows.push(adjustment);
-  }
+  var r = appendManualAdjustments(computeProject());
   $('total').textContent = money(r.total);
 
   var html = '';
   r.rows.forEach(function(row){
     var cls = (row[0] === r.mark) ? ' class="sum"' : '';
-    html += '<div' + cls + '><span>' + escapeHtml(row[0]) + '</span><b>' + money(row[1]) + '</b></div>';
+    var kind = row[2] ? ' data-kind="' + row[2] + '"' : '';
+    var note = row[3] ? '<small class="result-row-note">' + escapeHtml(row[3]) + '</small>' : '';
+    html += '<div' + cls + kind + '><span>' + escapeHtml(row[0]) + note + '</span><b>' + money(row[1]) + '</b></div>';
   });
   $('rows').innerHTML = html;
 }
@@ -502,11 +528,9 @@ function renderPackage(){
     rows.push(row);
   });
 
-  var adjustment = getManualAdjustment(total);
-  if (adjustment) {
-    total += adjustment[1];
-    rows.push(adjustment);
-  }
+  var adjustmentResult = appendManualAdjustments({total:total,rows:rows});
+  total = adjustmentResult.total;
+  rows = adjustmentResult.rows;
 
   $('total').textContent = money(total);
   if (!rows.length) {
@@ -517,7 +541,9 @@ function renderPackage(){
   var html = '';
   rows.forEach(function(row){
     var cls = (row[0] === 'Сумма работ') ? ' class="sum"' : '';
-    html += '<div' + cls + '><span>' + escapeHtml(row[0]) + '</span><b>' + money(row[1]) + '</b></div>';
+    var kind = row[2] ? ' data-kind="' + row[2] + '"' : '';
+    var note = row[3] ? '<small class="result-row-note">' + escapeHtml(row[3]) + '</small>' : '';
+    html += '<div' + cls + kind + '><span>' + escapeHtml(row[0]) + note + '</span><b>' + money(row[1]) + '</b></div>';
   });
   $('rows').innerHTML = html;
 }
@@ -564,9 +590,10 @@ PACKAGE_SERVICES.forEach(function(service){
 });
 $('pkg-season').addEventListener('change', renderPackage);
 $('pkg-urgency').addEventListener('change', renderPackage);
-$('adjust-reason').addEventListener('input', render);
-$('adjust-kind').addEventListener('change', render);
-$('adjust-amount').addEventListener('input', render);
+$('extra-reason').addEventListener('input', render);
+$('extra-amount').addEventListener('input', render);
+$('discount-reason').addEventListener('input', render);
+$('discount-percent').addEventListener('input', render);
 
 var PRESETS = {
   laos:    { days: 13, cities: 5, countries: 2, flights: 4, ground: 3, events: 0, hard: true,  support: false, season: '1.15', urgency: '1' },
@@ -618,14 +645,16 @@ function exportClientProposal(){
     return {
       label: labelNode ? labelNode.textContent.trim() : '',
       price: priceNode ? priceNode.textContent.trim() : '',
-      description: labelNode && labelNode.textContent.trim().indexOf('Блоки подготовки по странам') === 0
-        ? 'Правила въезда и документы, медицинские особенности, валюта и способы оплаты, связь и местные особенности. Несколько стран с общими условиями могут учитываться одним блоком подготовки.'
-        : '',
+      description: node.querySelector('.result-row-note') ? node.querySelector('.result-row-note').textContent.trim() :
+        (labelNode && labelNode.textContent.trim().indexOf('Блоки подготовки по странам') === 0
+          ? 'Правила въезда и документы, медицинские особенности, валюта и способы оплаты, связь и местные особенности. Несколько стран с общими условиями могут учитываться одним блоком подготовки.'
+          : ''),
+      kind: node.getAttribute('data-kind') || '',
       subtotal: node.classList.contains('sum')
     };
   }).filter(function(row){ return row.label && row.price && row.price !== '—' && !row.subtotal; });
 
-  if (!lineItems.length || $('total').textContent.trim() === '—' || $('total').textContent.trim() === '0 ₽') {
+  if (!lineItems.length || $('total').textContent.trim() === '—') {
     window.alert('Сначала выбери услуги и рассчитай стоимость.');
     return;
   }
@@ -643,11 +672,11 @@ function exportClientProposal(){
     { key:'preparation', title:'Подготовка к поездке', note:'Практические условия и особенности направления', match:function(label){return label.indexOf('Блоки подготовки')===0 || label.indexOf('Исследование направления')===0;} },
     { key:'support', title:'Личная поддержка', note:'Консультация и сопровождение', match:function(label){return label.indexOf('Сопровождение')===0 || label.indexOf('Консультация')===0;} },
     { key:'timing', title:'Условия проекта', note:'Поправки на сезон и сроки подготовки', match:function(label){return label.indexOf('Сезон')===0 || label.indexOf('Срочность')===0;} },
-    { key:'adjustment', title:'Дополнительные условия', note:'Индивидуальная корректировка стоимости', match:function(label){return label.indexOf('Доплата —')===0 || label.indexOf('Скидка —')===0;} }
+    { key:'extras', title:'Дополнительные услуги', note:'Отдельные задачи вне основного состава работ', match:function(label,row){return row.kind === 'extra' || label.indexOf('Доп. услуга —')===0;} }
   ];
 
   var groups = groupDefinitions.map(function(def){
-    var items = lineItems.filter(function(row){ return def.match(row.label); });
+    var items = lineItems.filter(function(row){ return row.kind !== 'discount' && def.match(row.label,row); });
     return {definition:def,items:items,total:items.reduce(function(sum,row){
       return sum + (Number(row.price.replace(/[^0-9-]/g,'')) || 0);
     },0)};
@@ -655,6 +684,14 @@ function exportClientProposal(){
     group.index = index + 1;
     return group;
   });
+
+  var discounts = lineItems.filter(function(row){return row.kind === 'discount';});
+  var discountHtml = discounts.map(function(row){
+    return '<div class="client-discount"><div><div class="client-discount-title">' +
+      escapeHtml(row.label) + '</div>' +
+      (row.description ? '<div class="client-discount-note">' + escapeHtml(row.description) + '</div>' : '') +
+      '</div><div class="client-discount-value">' + escapeHtml(row.price) + '</div></div>';
+  }).join('');
 
   var groupsHtml = groups.map(function(group){
     var itemHtml = group.items.map(function(row){
@@ -711,6 +748,7 @@ function exportClientProposal(){
         '<div class="client-section-note">Индивидуальная работа над деталями поездки</div></div>' +
         '<div class="client-groups">' + groupsHtml + '</div>' +
       '</section>' +
+      discountHtml +
       '<section class="client-total">' +
         '<div><div class="client-total-label">Общая стоимость работы</div>' +
         '<div class="client-total-note">По выбранному составу услуг</div></div>' +
