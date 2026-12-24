@@ -107,6 +107,7 @@ select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li
 .client-hero-caption{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#D9D0E4;margin-top:13px}
 .client-route-art{width:190px;height:132px;justify-self:end;opacity:.94}
 .client-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 27px;padding:13px 0;border-bottom:1px solid var(--line);border-top:1px solid var(--line)}
+.client-stats-compact{grid-template-columns:minmax(150px,220px)}
 .client-stat{padding:0 13px;border-right:1px solid var(--line)}
 .client-stat:first-child{padding-left:0}
 .client-stat:last-child{border-right:0}
@@ -172,12 +173,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:13px;color:var(
         <button type="button" id="t-package">Расценки</button>
       </div>
 
-      <div id="inputs">
         <div class="field people-field">
           <label for="people">Количество путешественников</label>
           <input class="qty-input people-count-input" type="number" id="people" min="1" max="99" step="1" value="2" aria-label="Количество путешественников">
           <p class="hint">Количество будет указано в клиентском предложении, но пока не влияет на стоимость автоматически.</p>
         </div>
+      <div id="inputs">
         <div class="field">
           <label>Дней в поездке <output id="o-days">13</output></label>
           <input type="range" id="days" min="1" max="30" value="13">
@@ -723,9 +724,10 @@ function exportClientProposal(){
   }).join('');
 
   var statsHtml = '';
+  var peopleCount = Math.max(1, Math.min(99, Math.floor(Number($('people').value) || 1)));
+  var stats = [];
   if (mode === 'project') {
-    var peopleCount = Math.max(1, Math.min(99, Math.floor(Number($('people').value) || 1)));
-    var stats = [
+    stats = [
       {
         value:$('days').value,
         label:pluralWord(+$('days').value, 'ДЕНЬ', 'ДНЯ', 'ДНЕЙ')
@@ -737,17 +739,18 @@ function exportClientProposal(){
       {
         value:$('flights').value,
         label:pluralWord(+$('flights').value, 'АВИАБИЛЕТ', 'АВИАБИЛЕТА', 'АВИАБИЛЕТОВ')
-      },
-      {
-        value:peopleCount,
-        label:pluralWord(peopleCount, 'УЧАСТНИК', 'УЧАСТНИКА', 'УЧАСТНИКОВ')
       }
     ];
-    statsHtml = '<section class="client-stats">' + stats.map(function(stat){
+  }
+  stats.push({
+    value:peopleCount,
+    label:pluralWord(peopleCount, 'УЧАСТНИК', 'УЧАСТНИКА', 'УЧАСТНИКОВ')
+  });
+  statsHtml = '<section class="client-stats' + (mode === 'package' ? ' client-stats-compact' : '') + '">' +
+    stats.map(function(stat){
       return '<div class="client-stat"><div class="client-stat-value">' + escapeHtml(stat.value) +
         '</div><div class="client-stat-label">' + stat.label + '</div></div>';
     }).join('') + '</section>';
-  }
 
   var routeArt = '<svg class="client-route-art" viewBox="0 0 220 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
     '<circle cx="150" cy="73" r="63" fill="none" stroke="#9D88C6" stroke-opacity=".28" stroke-width="1"/>' +
